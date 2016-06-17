@@ -3,3 +3,6 @@ All of the tools provided by this module retrieve their data from a single mater
 ## Method 1: The Chado Natural Diversity Tables.
 This is the first method that was supported and the only method supported the for the 1.x versions of this module.
 ![](http://creately.com/jupiter/diagram/image/ipk5kqpu2)
+
+## Method 2: Custom Genotype Call Table.
+![](http://creately.com/jupiter/diagram/image/ipkbi8wt)
