@@ -15,6 +15,17 @@ All of the tools provided by this module retrieve their data from a single mater
 This is the first method that was supported and the only method supported the for the 1.x versions of this module.
 ![](http://creately.com/jupiter/diagram/image/ipk5kqpu2)
 
+To try to give you an idea of the records needed we will consider a single line in a VCF file where there are only two alleles and six stocks:
+* 2 records: one for the marker and another for the variant (may already exist). The chromosome will likely also already exist  so we won't include that in the count ;-)
+* 2 records: in the featureloc table to locate first the variant and then the marker on the chromosome.
+* 1 record: a feature_relationship to link the marker to the variant.
+* 4 records: 2 records per unique allele call where one indicates the allele in the genotype table (genotype.description=[allele]; uniquename should include the marker name) and one to link the allele to the marker. NOTE: the allele call must be unique to the marker in order to be able to trace from marker to stock. Thus there will be a record for "T" for marker5 and a separate record for "T" for marker9.
+* 18 records: 3 records per stock to link it's allele call to the stock through the natural diversity tables (nd_experiment_genotype, nd_experiment, nd_experiment_stock).
+* 6 records: 1 for each the DNA stock (may already exist).
+* 6 record to link each nd_experiment (one per stock) to the project
+
+**Total: 39 records per line in a VCF with only 6 stocks and 2 alleles per variant.**
+
 ## Method 2: Custom Genotype Call Table.
 ![](http://creately.com/jupiter/diagram/image/ipkbi8wt)
 
