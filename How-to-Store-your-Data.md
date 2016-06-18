@@ -34,13 +34,15 @@ Thus if your VCF file has 100,000 lines you will have to create 3,500,000 record
 ![](http://creately.com/jupiter/diagram/image/ipkbi8wt)
 
 Now, lets consider the same example as in Method 1 (one VCF line with three alleles and six samples):
+
 | # Records | Tables               | Example                                                                                                  | Explanation                                                                                                                                    |
 |-----------|----------------------|----------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
 | 2         | feature              | "LcChr1p555" and "LcChr1p555 GBS Marker"                                                                 | One each for variant and marker where the variant may already exist.                                                                           |
 | 2         | featureloc           | Chr1:554-555 for each.                                                                                   | Locate each of the variant and marker on the chromsome.                                                                                        |
 | 1         | feature_relationship | "LcChr1p555 GBS Marker" is_marker_of "LcChr1p555"                                                        | Link the marker and variant.                                                                                                                   |
 | 6         | genotype_call        | All Foreign Keys with the exception of any quality information you want to store in the meta-data column | This links the marker, variant, allele call, stock and project all in one and stores any addition quality information in the meta-data column. |
-** Total: 11 records per line in a VCF with only 6 stocks and 3 alleles per variant.**
+
+**Total: 11 records per line in a VCF with only 6 stocks and 3 alleles per variant.**
 
 Notice how much more efficient this method is. This is because (1) most of the foreign key connections are taking place in a single table (genotype_call) and (2) there now only needs to be a single record in the genotype table for "T" rather than one record per marker using the previous method. For further comparison, the same 100,000 line VCF file would now only take 1,100,000 records to store not including the records for your chromosomes, which already exist, those for your stocks, only 6 per file, and those for you alleles (genotype table), which likely already exist. Furthermore, storing meta-data doesn't increase the number of records like it would in the first method.
 
