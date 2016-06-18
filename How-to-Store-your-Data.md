@@ -24,10 +24,11 @@ To try to give you an idea of the records needed we will consider a single line 
 | 1         | feature_relationship                                       | "LcChr1p555 GBS Marker" is_marker_of "LcChr1p555" | Link the marker and variant.                                                                                                                                                                                                                 |
 | 6         | genotype, feature_genotype                                 | "AA", "AC", "CC"                                  | One genotype record per unique allele call. NOTE: the allele call must be unique to the marker in order to be able to trace from marker to stock. Thus there will be a record for "T" for marker5 and a separate record for "T" for marker9. |
 | 18        | nd_experiment_genotype, nd_experiment, nd_experiment_stock | All Foreign Keys                                  | Three records per stock in order to link the stock to it's allele through the natural diversity tables.                                                                                                                                      |
-| 6         | stock                                                      | Stock1, Stock2, etc.                              | One per stock (may already exist)                                                                                                                                                                                                            |
 | 6         | nd_experiment_project                                      | Again Foreign Keys                                | One per nd_experiment to link it to the project. Note there will be one nd_experiment per stock/marker combination.                                                                                                                          |
 
-**Total: 41 records per line in a VCF with only 6 stocks and 2 alleles per variant.**
+**Total: 35 records per line in a VCF with only 6 stocks and 2 alleles per variant.**
+
+Thus if your VCF file has 100,000 lines you will have to create 3,500,000 records across 12 tables to store it. Keep in mind that number doesn't include the records for your chromosomes or for your stocks since the first likely already exists and the second is only entered once per file.
 
 ## Method 2: Custom Genotype Call Table.
 ![](http://creately.com/jupiter/diagram/image/ipkbi8wt)
