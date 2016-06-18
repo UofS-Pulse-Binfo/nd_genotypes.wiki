@@ -6,3 +6,6 @@ This is the first method that was supported and the only method supported the fo
 
 ## Method 2: Custom Genotype Call Table.
 ![](http://creately.com/jupiter/diagram/image/ipkbi8wt)
+
+## Method 3: via Stock Genotype Table.
+![](http://creately.com/jupiter/diagram/image/ipkh4bqy)
