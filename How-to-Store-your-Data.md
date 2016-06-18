@@ -48,3 +48,17 @@ Notice how much more efficient this method is. This is because (1) most of the f
 
 ## Method 3: via Stock Genotype Table.
 ![](http://creately.com/jupiter/diagram/image/ipkh4bqy)
+
+Finally, lets consider the last method using the same example (one VCF line with three alleles and six samples):
+
+| # Records | Tables                     | Example                                           | Explanation                                                                                                                                                                                                                                  |
+|-----------|----------------------------|---------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 2         | feature                    | "LcChr1p555" and "LcChr1p555 GBS Marker"          | One each for variant and marker where the variant may already exist.                                                                                                                                                                         |
+| 2         | featureloc                 | Chr1:554-555 for each.                            | Locate each of the variant and marker on the chromsome.                                                                                                                                                                                      |
+| 1         | feature_relationship       | "LcChr1p555 GBS Marker" is_marker_of "LcChr1p555" | Link the marker and variant.                                                                                                                                                                                                                 |
+| 6         | genotype, feature_genotype | "AA", "AC", "CC"                                  | One genotype record per unique allele call. NOTE: the allele call must be unique to the marker in order to be able to trace from marker to stock. Thus there will be a record for "T" for marker5 and a separate record for "T" for marker9. |
+| 6         | stock_genotype             | All Foreign Keys                                  | Link each DNA stock to the allele detected using the assay. We are only counting the linking records here since the stocks will only be created once per file.                                                                               |
+
+**Total: 17 records per line in a VCF with only 6 stocks and 3 alleles per variant.**
+
+This is a good mid-range option that allows you to store genotypes efficiently without the use of any custom tables! The trade-off is that there isn't a good way to store meta-data related to the assay such as read depth. To complete the comparison, the same 100,000 line VCF file would take 1,700,000 records to store not including the records for your chromosomes, which already exist, those for your stocks, only 6 per file.
