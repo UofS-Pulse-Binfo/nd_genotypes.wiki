@@ -1,0 +1,61 @@
+We decided to do some more formal benchmarking on two of our modules for the ISMB 2017 Conference. The details of such are included here for the benefit of the community :-). 
+
+## Caveats
+1. All timings were done on the same hardware (see specifics below).
+2. Queries were timed at the database level using PostgreSQL 9.4.10 EXPLAIN ANALYZE [query] and as such don't include rendering time in Tripal. Note: the addition of the analyze keyword ensures the query is actually run and the actual total time was reported.
+3. The system the tests were run on includes a production Tripal site with small and uneven load. The tests were run 3 times on the same day over the span of at least 4 hours to help mitigate the differences in load.
+4. Datasets are computationally derived with no missing data points.
+
+## Datasets
+The queries were tested on two SNP datasets with different composition. Both datasets were generated using the [Generate Tripal Data Drush module](https://github.com/UofS-Pulse-Binfo/generate_trpdata); specifically, the drush generate-genotypes command. While the data is computationally derived, it does attempt to simulate real data by choosing allele frequencies (10-60% AA; 0-20% AB) per SNP before generating calls. However, in contrast to real datasets, the test datasets do not include missing calls.
+
+| Name | SNPs | Samples | Genotype Calls |
+| --- | --- | --- | --- |
+| Dataset1 | 45 million | 45 | 2.03 billion |
+| Dataset2 | 445 thousand | 4500| 2.03 billion |
+
+## Queries
+The queries tested represent those executed by the genotype matrix provided by this module. An important thing to keep in mind is that the genotype matrix results are actually retrieved by **two queries**. 
+1. Retrieves 100 variants that match the specified filter criteria. This changes between tests based on filter criteria (see expanded query under each test).
+2. Retrieves the genotype calls for the specified variant by germplasm combination for the current page. This query remains static across tests.
+
+```sql
+SELECT variant_id, germplasm_id, allele_call 
+FROM unnest(ARRAY[
+    -- comma-separated list of variant_ids retrieved by the first query
+  ]) variant_id 
+JOIN chado.mview_ndg_lens_calls call USING(variant_id) 
+WHERE germplasm_id IN (:germplasm_0, :germplasm_1, :germplasm_2, :germplasm_3, :germplasm_4, :germplasm_5, :germplasm_6, :germplasm_7, :germplasm_8, :germplasm_9)
+```
+
+The timings for both queries were determined for each replicate and were added together before averaging of the replicates. This was done to provide the total query time to retrieve data for the genotype matrix per criteria tested.
+
+### Unfiltered Query
+This is the query executed when you specify a set of germplasm to see genotypes for but do not specify any other criteria. Specifically, the following query represents the case where 10 germplasm have been specified (denoted by :germplasm_0 through :germplasm_9 placeholders in the query).
+
+```sql
+SELECT v.*, cf.nid 
+FROM chado.mview_ndg_lens_variants v 
+LEFT JOIN public.chado_feature cf ON cf.feature_id=v.variant_id 
+WHERE 
+  EXISTS ( 
+    SELECT true FROM chado.mview_ndg_lens_calls call 
+    WHERE germplasm_id IN (:germplasm_0, :germplasm_1, :germplasm_2, :germplasm_3, :germplasm_4, :germplasm_5, :germplasm_6, :germplasm_7, :germplasm_8, :germplasm_9) 
+      AND call.variant_id=v.variant_id ) 
+ORDER BY srcfeature_name ASC, fmin ASC 
+LIMIT 100
+```
+
+## Timings
+Timings were done on [DATE] **Yet to be done**
+
+| Dataset | Query | Rep1 | Rep2 | Rep3 | Average |
+|---|---|---|---|---|---|
+| Dataset1 | Unfiltered Query |   |   |   |   |
+| Dataset1 | Range Query |   |   |   |   |
+| Dataset1 | Polymorphic Filter |   |   |   |   |
+| Dataset2 | Unfiltered Query |   |   |   |   |
+| Dataset2 | Range Query |   |   |   |   |
+| Dataset2 | Polymorphic Filter |   |   |   |   |
+
+NOTE: Each replicate shows both queries executed to extract the data for the genotype matrix. See beginning of query section for the explanation on why two queries are used and for the exact queries executed.
