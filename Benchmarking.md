@@ -1,7 +1,7 @@
-We decided to do some more formal benchmarking on two of our modules for the ISMB 2017 Conference. The details of such are included here for the benefit of the community :-). 
+We decided to do more formal benchmarking on two of our modules for the ISMB 2017 Conference. The details of such are included here for the benefit of the community :-). 
 
 ## Caveats
-1. All timings were done on the same hardware (see specifics below).
+1. All timings were done on the same hardware (see specification below).
 2. Queries were timed at the database level using PostgreSQL 9.4.10 EXPLAIN ANALYZE [query] and as such don't include rendering time in Tripal. Note: the addition of the analyze keyword ensures the query is actually run and the actual total time was reported.
 3. The system the tests were run on includes a production Tripal site with small and uneven load. The tests were run 3 times on the same day over the span of at least 4 hours to help mitigate the differences in load.
 4. Datasets are computationally derived with no missing data points.
@@ -62,6 +62,47 @@ WHERE
 ORDER BY srcfeature_name ASC, fmin ASC 
 LIMIT 100
 ```
+
+### Range Query
+
+```sql
+SELECT v.*, cf.nid 
+FROM chado.mview_ndg_lens_variants v 
+LEFT JOIN public.chado_feature cf ON cf.feature_id=v.variant_id 
+WHERE 
+  ROW(v.srcfeature_name, v.fmin) BETWEEN ROW(:sbackbone, :sfmin) AND ROW(:ebackbone,:efmin) 
+  AND EXISTS ( 
+    SELECT true FROM chado.mview_ndg_lens_calls call 
+    WHERE germplasm_id IN (:germplasm_0, :germplasm_1, :germplasm_2, :germplasm_3, :germplasm_4, :germplasm_5, :germplasm_6, :germplasm_7, :germplasm_8, :germplasm_9) 
+      AND call.variant_id=v.variant_id ) 
+ORDER BY srcfeature_name ASC, fmin ASC 
+LIMIT 100
+```
+
+### Polymorphic Filter
+
+```sql
+SELECT v.*, cf.nid 
+FROM chado.mview_ndg_lens_variants v 
+LEFT JOIN public.chado_feature cf ON cf.feature_id=v.variant_id 
+LEFT JOIN ( 
+    SELECT a.variant_id, a.allele_call=b.allele_call as monomorphic 
+    FROM mview_ndg_lens_calls a, mview_ndg_lens_calls b 
+    WHERE 
+      a.variant_id=b.variant_id 
+      AND a.germplasm_id=:poly1 
+      AND b.germplasm_id=:poly2 
+  ) p ON p.variant_id=v.variant_id 
+WHERE 
+  p.monomorphic IS FALSE 
+  AND EXISTS ( 
+    SELECT true FROM chado.mview_ndg_lens_calls call 
+    WHERE germplasm_id IN (:germplasm_0, :germplasm_1, :germplasm_2, :germplasm_3, :germplasm_4, :germplasm_5, :germplasm_6, :germplasm_7, :germplasm_8, :germplasm_9) 
+      AND call.variant_id=v.variant_id ) 
+ORDER BY srcfeature_name ASC, fmin ASC 
+LIMIT 100
+```
+
 ## System Specification
 Our Production Tripal site is setup on a dedicated two-box system (webserver + database server) with Apache + PHP installed on the first box and PostgreSQL installed on the second box. All testing for this benchmarking was done on a clean Tripal v3 site setup on the same two boxes in order to show queries time on a Production Server versus a less powerful Development server.
 
