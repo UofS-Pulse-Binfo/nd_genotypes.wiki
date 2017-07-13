@@ -62,3 +62,17 @@ WHERE
 ORDER BY srcfeature_name ASC, fmin ASC 
 LIMIT 100
 ```
+## System Specification
+Our Production Tripal site is setup on a dedicated two-box system (webserver + database server) with Apache + PHP installed on the first box and PostgreSQL installed on the second box. All testing for this benchmarking was done on a clean Tripal v3 site setup on the same two boxes in order to show queries time on a Production Server versus a less powerful Development server.
+
+- RAID 10 configuration
+- Debian GNU/Linux 8.7 (jessie)
+- PostgreSQL 9.4.10
+- Minimal PostgreSQL configuration tuning
+- Hardware Specification (Database Server only)
+  - Lenovo X3650 M5 2U Rackmount
+  - Server 2x Xeon 6C E52643 V3 3.4GHz
+  - 128GB RAM (8x 16GB TruDDR4 Memory (2Rx4, 1.2V) LP RDIMM) 1x ServeRAID M5210 Controller w/ 1GB Flash/RAID 5 Upgrade
+  - 8x 600GB 15K 6Gbps SAS 2.5in G3HS HDD
+  - Redundant Power Supplies
+  - 4x 1GbE Onboard Ethernet
