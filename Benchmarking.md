@@ -64,6 +64,7 @@ LIMIT 100
 ```
 
 ### Range Query
+This is the query executed when you restrict the set of variants returned to a specific region in the genome. Specifically, the range requested is specified by start chromosome(:sbackbone) and position(:sfmin) to end chromosome(:ebackbone) and position(:efmin) in the query below. Additionally the query includes the same 10 germplasm used for the "Unfiltered Query" (denoted by :germplasm_0 through :germplasm_9 placeholders in the query).
 
 ```sql
 SELECT v.*, cf.nid 
@@ -80,6 +81,7 @@ LIMIT 100
 ```
 
 ### Polymorphic Filter
+This is the query executed when you indicate that you would like only variants that are polymorphic returned. Specifically, only variants with different genotype calls between two given germplasm (:poly1 and :poly2) will be shown. Additionally the query includes the same 10 germplasm used for the "Unfiltered Query" (denoted by :germplasm_0 through :germplasm_9 placeholders in the query). Notice that it is much faster to specify that the variant should not be monomorphic then that it should be polymorphic.
 
 ```sql
 SELECT v.*, cf.nid 
