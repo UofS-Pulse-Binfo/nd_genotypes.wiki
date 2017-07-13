@@ -6,13 +6,30 @@ We decided to do some more formal benchmarking on two of our modules for the ISM
 3. The system the tests were run on includes a production Tripal site with small and uneven load. The tests were run 3 times on the same day over the span of at least 4 hours to help mitigate the differences in load.
 4. Datasets are computationally derived with no missing data points.
 
+## Timings
+Timings were done on [DATE] **Yet to be done**
+
+| Dataset | Query | Rep1 | Rep2 | Rep3 | Average |
+|---|---|---|---|---|---|
+| #1 | Unfiltered Query |   |   |   |   |
+| #1 | Range Query |   |   |   |   |
+| #1 | Polymorphic Filter |   |   |   |   |
+| #2 | Unfiltered Query |   |   |   |   |
+| #2 | Range Query |   |   |   |   |
+| #2 | Polymorphic Filter |   |   |   |   |
+
+NOTE: Each replicate shows both queries executed to extract the data for the genotype matrix. 
+- See "Datasets" for a description of the datasets the tests were run on and how they were generated.
+- See "Queries" section below for the explanation on why two queries are used and for the exact queries executed.
+- See "Hardware" section for the specification of the database server all tests were run on.
+
 ## Datasets
 The queries were tested on two SNP datasets with different composition. Both datasets were generated using the [Generate Tripal Data Drush module](https://github.com/UofS-Pulse-Binfo/generate_trpdata); specifically, the drush generate-genotypes command. While the data is computationally derived, it does attempt to simulate real data by choosing allele frequencies (10-60% AA; 0-20% AB) per SNP before generating calls. However, in contrast to real datasets, the test datasets do not include missing calls.
 
 | Name | SNPs | Samples | Genotype Calls |
 | --- | --- | --- | --- |
-| Dataset1 | 45 million | 45 | 2.03 billion |
-| Dataset2 | 445 thousand | 4500| 2.03 billion |
+| Dataset #1 | 45 million | 45 | 2.03 billion |
+| Dataset #2 | 445 thousand | 4500| 2.03 billion |
 
 ## Queries
 The queries tested represent those executed by the genotype matrix provided by this module. An important thing to keep in mind is that the genotype matrix results are actually retrieved by **two queries**. 
@@ -45,17 +62,3 @@ WHERE
 ORDER BY srcfeature_name ASC, fmin ASC 
 LIMIT 100
 ```
-
-## Timings
-Timings were done on [DATE] **Yet to be done**
-
-| Dataset | Query | Rep1 | Rep2 | Rep3 | Average |
-|---|---|---|---|---|---|
-| Dataset1 | Unfiltered Query |   |   |   |   |
-| Dataset1 | Range Query |   |   |   |   |
-| Dataset1 | Polymorphic Filter |   |   |   |   |
-| Dataset2 | Unfiltered Query |   |   |   |   |
-| Dataset2 | Range Query |   |   |   |   |
-| Dataset2 | Polymorphic Filter |   |   |   |   |
-
-NOTE: Each replicate shows both queries executed to extract the data for the genotype matrix. See beginning of query section for the explanation on why two queries are used and for the exact queries executed.
