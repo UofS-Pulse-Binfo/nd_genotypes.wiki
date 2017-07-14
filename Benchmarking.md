@@ -22,6 +22,7 @@ NOTE: Each replicate shows both queries executed to extract the data for the gen
 - See "Datasets" for a description of the datasets the tests were run on and how they were generated.
 - See "Queries" section below for the explanation on why two queries are used and for the exact queries executed.
 - See "Hardware" section for the specification of the database server all tests were run on.
+- Script used to determine timings: https://gist.github.com/laceysanderson/d7b0090a22764e807844d9e74276f02d 
 
 ## Datasets
 The queries were tested on two SNP datasets with different composition. Both datasets were generated using the [Generate Tripal Data Drush module](https://github.com/UofS-Pulse-Binfo/generate_trpdata); specifically, the drush generate-genotypes command. While the data is computationally derived, it does attempt to simulate real data by choosing allele frequencies (10-60% AA; 0-20% AB) per SNP before generating calls. However, in contrast to real datasets, the test datasets do not include missing calls.
