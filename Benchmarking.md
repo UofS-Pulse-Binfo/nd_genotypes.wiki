@@ -7,7 +7,7 @@ We decided to do more formal benchmarking on two of our modules for the ISMB 201
 4. Datasets are computationally derived with no missing data points.
 
 ## Timings
-Timings were done on [DATE] **Yet to be done**
+Timings were done on July 15, 2017 (Dataset #1) and **Yet to be done** (Dataset #2).
 
 | Dataset | Query | Rep1 | Rep2 | Rep3 | Average |
 |---|---|---|---|---|---|
