@@ -11,9 +11,9 @@ Timings were done on [DATE] **Yet to be done**
 
 | Dataset | Query | Rep1 | Rep2 | Rep3 | Average |
 |---|---|---|---|---|---|
-| #1 | Unfiltered Query |   |   |   |   |
-| #1 | Range Query |   |   |   |   |
-| #1 | Polymorphic Filter |   |   |   |   |
+| #1 | Unfiltered Query | 3.988 ms |   |   |   |
+| #1 | Range Query | 7.788 ms |   |   |   |
+| #1 | Polymorphic Filter | 12.511 ms |   |   |   |
 | #2 | Unfiltered Query |   |   |   |   |
 | #2 | Range Query |   |   |   |   |
 | #2 | Polymorphic Filter |   |   |   |   |
