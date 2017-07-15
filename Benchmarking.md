@@ -32,6 +32,8 @@ The queries were tested on two SNP datasets with different composition. Both dat
 | Dataset #1 | 45 million | 45 | 2.03 billion |
 | Dataset #2 | 445 thousand | 4500| 2.03 billion |
 
+NOTE: Dataset #1 took 12591m43.393s to load.
+
 ## Queries
 The queries tested represent those executed by the genotype matrix provided by this module. An important thing to keep in mind is that the genotype matrix results are actually retrieved by **two queries**. 
 1. Retrieves 100 variants that match the specified filter criteria. This changes between tests based on filter criteria (see expanded query under each test).
