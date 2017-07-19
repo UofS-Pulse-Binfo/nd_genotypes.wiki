@@ -14,9 +14,9 @@ Timings were done on July 15, 2017 (Dataset #1) and **Yet to be done** (Dataset 
 | #1 | Unfiltered Query | 3.988 ms | 4.484 ms | 4.456 ms | 4.309 ms |
 | #1 | Range Query | 4.788 ms | 4.771 ms | 4.77 ms | 4.776 ms |
 | #1 | Polymorphic Filter | 12.511 ms | 13.548 ms | 13.428 ms | 13.16 ms |
-| #2 | Unfiltered Query | 6009.39 ms |   |   |   |
-| #2 | Range Query | 6538.921 ms |   |   |   |
-| #2 | Polymorphic Filter | 751.286 ms |   |   |   |
+| #2 | Unfiltered Query | 6009.39 ms | 6741.178 ms | 6034.41 ms |   |
+| #2 | Range Query | 6538.921 ms | 6173.15 ms | 6203.673 ms |   |
+| #2 | Polymorphic Filter | 751.286 ms | 601.563 ms | 607.435 ms |   |
 
 NOTE: Each replicate shows both queries executed to extract the data for the genotype matrix. 
 - See "Datasets" for a description of the datasets the tests were run on and how they were generated.
