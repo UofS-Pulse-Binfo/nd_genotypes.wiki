@@ -1,3 +1,7 @@
+The following queries endeavour to show how data used by this module is stored. This is a small peak into a production database and while it's not perfect (still containing some legacy terms, etc.) it is completely functional with the nd_genotypes module.
+
+## Markers & Variants
+The following queries show how markers and variants are stored. The types used for markers and variants can be configured and more then one type can be used for each (e.g. you could use SNP, MNP, Indel types for variants). While the example below shows multiple types for variants, in the future my personal database will be switched to use the SO sequence_variant type for all variants to aid with consistent variant pages in Tripal 3. However, this is a personal choice and both methods have their pro's and cons.
 
 ```sql
 psql=# SELECT f.*, cvt.name as type_name FROM chado.feature f LEFT JOIN chado.cvterm cvt ON cvt.cvterm_id=f.type_id WHERE f.name~'LcC09269p298';
@@ -50,6 +54,9 @@ psql=# SELECT t.*, cvt.name as type_name FROM chado.feature_relationship t LEFT 
 (2 rows)
 ```
 
+## Genotypes
+The preferred method of storing genotype calls is to use the new genotype_call table created by this module as it is more efficient. As you can see below this results in each unique allele only being stored once in the genotype table with the information of which allele was detected for a given marker/stock combination is recorded in the genotype_call table. This method doesn't use the feature_genotype table.
+
 ```sql
 psql=# SELECT t.*, cvt.name as type_name FROM chado.feature_genotype t LEFT JOIN chado.cvterm cvt ON cvt.cvterm_id=t.cvterm_id WHERE t.feature_id IN (327991, 372934, 392501);
  feature_genotype_id | feature_id | genotype_id | chromosome_id | rank | cgroup | cvterm_id | type_name 
@@ -89,6 +96,28 @@ psql=# SELECT g.*, cvt.name as type_name FROM chado.genotype g LEFT JOIN chado.c
 (8 rows)
 ```
 
+## Germplasm/Stocks
+The DNA source the marker assay was performed on is given a type of DNA with the original germplasm source of this DNA having whichever term is appropriate. The important thing is that the DNA extraction and original germplasm are related consistently through the stock_relationship table.
+
+```sql
+psql=# SELECT s.*, cvt.name as type_name FROM chado.stock s LEFT JOIN chado.cvterm cvt ON cvt.cvterm_id=s.type_id WHERE s.stock_id IN (58, 27907);
+  stock_id | dbxref_id | organism_id |                     name                      |               uniquename               | description | type_id | is_obsolete | type_name  
+----------+-----------+-------------+-----------------------------------------------+----------------------------------------+-------------+---------+-------------+------------
+       58 |   1901662 |           4 | CDC Redberry                                  | KP:GERM58                              |             |    3683 | f           | Variety
+    27907 |           |           4 | CDC Redberry 454 Extraction                   | CDC_Redberry_454                       |             |    3630 | f           | DNA
+```
+
+```sql
+psql=# =# SELECT t.*, cvt.name as type_name FROM chado.stock_relationship t LEFT JOIN chado.cvterm cvt ON cvt.cvterm_id=t.type_id WHERE t.subject_id IN (58, 27907) AND cvt.name='is_extracted_from';
+ stock_relationship_id | subject_id | object_id | type_id | value | rank |     type_name     
+-----------------------+------------+-----------+---------+-------+------+-------------------
+                 43301 |      27907 |        58 |    3712 |       |    0 | is_extracted_from
+(1 row)
+```
+
+## Materialized Views
+The following queries show the materialized views created by this module and provide an example of what they should contain. Notice that the variant/markers being demonstrated are located in multiple places on the genotype which explains the multiple records in mview_ndg_lens_variants. If your variants amplify unique regions then there will only be one location per variant in this table.
+
 ```sql
 psql=# SELECT * FROM chado.mview_ndg_lens_calls WHERE variant_id=327991 LIMIT 10;
  variant_id | marker_id |              marker_name              |        marker_type         | stock_id |         stock_name          | germplasm_id | germplasm_name | project_id | genotype_id | allele_call | meta_data | ndg_call_id 
@@ -115,12 +144,4 @@ psql=# SELECT * FROM chado.mview_ndg_lens_variants WHERE variant_id=327991;
      327991 | LcC09269p298 | SNP          |       3400411 | LcChr5          | 250136623 | 250136624 | {"strand": -1, "featureloc_id": 4562010, "variant_type_id": 796}   |          396320
      327991 | LcC09269p298 | SNP          |       3400411 | LcChr5          | 250519947 | 250519948 | {"strand": -1, "featureloc_id": 4562009, "variant_type_id": 796}   |          396321
 (4 rows)
-```
-
-```sql
-psql=# SELECT s.*, cvt.name as type_name FROM chado.stock s LEFT JOIN chado.cvterm cvt ON cvt.cvterm_id=s.type_id WHERE s.stock_id IN ();
-  stock_id | dbxref_id | organism_id |                     name                      |               uniquename               | description | type_id | is_obsolete | type_name  
-----------+-----------+-------------+-----------------------------------------------+----------------------------------------+-------------+---------+-------------+------------
-       58 |   1901662 |           4 | CDC Redberry                                  | KP:GERM58                              |             |    3683 | f           | Variety
-    27907 |           |           4 | CDC Redberry 454 Extraction                   | CDC_Redberry_454                       |             |    3630 | f           | DNA
 ```
